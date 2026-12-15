@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dual-Line Command Center · Digital Twin</title>
+<style>
+:root{--bg:#060b1a;--card:rgba(18,26,52,.72);--bd:rgba(120,140,220,.16);--tx:#e8ecff;--mut:#8591bb;--cy:#33d6ff;--or:#ffa44d;--gn:#2fe3a0;--rd:#ff5d73;--am:#ffc94d;--vi:#a78bfa}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(1100px 600px at 80% -10%,#1b2570 0,transparent 60%),radial-gradient(900px 500px at -10% 20%,#0f3a5c 0,transparent 55%),var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 20px 40px}
+.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--mut);text-transform:uppercase}
+h1{font-size:clamp(32px,5vw,56px);font-weight:800;letter-spacing:-.02em;margin:6px 0 8px}
+.grad{background:linear-gradient(90deg,#4fb8ff,#a78bfa,#ff7ad9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);max-width:640px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;backdrop-filter:blur(8px)}
+.sec{margin-top:26px}
+.sec-h{display:flex;align-items:end;justify-content:space-between;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.sec-h h2{font-size:22px;font-weight:700}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:1.6fr 1fr}
+.g2e{grid-template-columns:1fr 1fr}
+@media(max-width:900px){.g3{grid-template-columns:repeat(2,1fr)}.g2,.g2e{grid-template-columns:1fr}}
+@media(max-width:520px){.g3{grid-template-columns:1fr}}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.bar .t{flex:1;min-width:200px}
+.bar b{display:block;font-size:14px}.bar small{color:var(--mut)}
+input[type=text]{background:#0a1230;border:1px solid var(--bd);border-radius:10px;color:var(--tx);padding:10px 12px;width:190px;font-family:inherit}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--bd);background:#101a3d;color:var(--tx);border-radius:10px;padding:9px 14px;font-size:12px;font-weight:600;letter-spacing:.04em;transition:.15s}
+button:hover{border-color:var(--cy);transform:translateY(-1px)}
+.btn-p{background:linear-gradient(90deg,#27c4ff,#4f7bff);border:0;color:#04122b}
+.btn-on{background:linear-gradient(90deg,#14b98a,#2fe3a0);color:#032016;border:0}
+.btn-off{background:linear-gradient(90deg,#d63c58,#ff5d73);color:#fff;border:0}
+.btn-w{border-color:rgba(255,164,77,.5);color:var(--or)}
+.pill{font-size:11px;padding:5px 10px;border-radius:99px;border:1px solid var(--bd);color:var(--mut);letter-spacing:.08em}
+.pill.live{color:var(--gn);border-color:rgba(47,227,160,.4)}
+.tele .lab{font-size:11px;letter-spacing:.12em;color:var(--mut)}
+.tele .val{font-size:34px;font-weight:700;margin:6px 0 2px}
+.tele .val small{font-size:15px;color:var(--mut);font-weight:500}
+.tele .tw{font-size:12px;color:var(--or)}
+.tele .meter{height:4px;background:#0c1538;border-radius:4px;margin-top:10px;overflow:hidden}
+.tele .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--vi));width:0;transition:width .4s}
+.tele.warn{border-color:rgba(255,201,77,.6)}.tele.trip{border-color:rgba(255,93,115,.6)}
+.tabs{display:flex;gap:6px}.tabs button.act{background:var(--cy);color:#04122b;border:0}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin:6px 0}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+canvas{width:100%;height:210px;display:block}
+.ring{width:130px;height:130px;border-radius:50%;margin:6px auto 12px;display:grid;place-items:center;text-align:center;border:3px solid var(--gn);box-shadow:0 0 40px rgba(47,227,160,.25) inset,0 0 30px rgba(47,227,160,.2);transition:.3s}
+.ring.warn{border-color:var(--am);box-shadow:0 0 40px rgba(255,201,77,.25) inset,0 0 30px rgba(255,201,77,.2)}
+.ring.trip{border-color:var(--rd);box-shadow:0 0 40px rgba(255,93,115,.25) inset,0 0 30px rgba(255,93,115,.2)}
+.ring b{font-size:18px;letter-spacing:.06em}.ring small{display:block;color:var(--mut);font-size:10px;letter-spacing:.14em}
+.row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--bd)}
+.prob{margin:7px 0;font-size:12px;color:var(--mut)}
+.prob div{display:flex;justify-content:space-between}
+.prob i{display:block;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--cy),var(--vi));margin-top:3px;transition:width .4s}
+.ok{color:var(--gn)}.wn{color:var(--am)}.tp{color:var(--rd)}
+.faults{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.faults h4{font-size:12px;letter-spacing:.12em;color:var(--mut);margin-bottom:8px}
+.faults button{display:block;width:100%;margin-bottom:6px;text-align:left}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:right}
+th:first-child,td:first-child{text-align:left;color:var(--mut)}
+th{font-size:11px;letter-spacing:.1em;color:var(--mut)}
+.relay{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;flex-wrap:wrap}
+.relay b{font-size:16px}.relay small{display:block;color:var(--mut)}
+.sw{display:flex;gap:14px;align-items:center;margin-top:6px;font-size:13px}
+.tog{width:44px;height:24px;border-radius:99px;background:#1b2552;position:relative;cursor:pointer;border:1px solid var(--bd)}
+.tog i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#8591bb;transition:.2s}
+.tog.on{background:#5b46d6}.tog.on i{left:22px;background:#fff}
+#log{max-height:230px;overflow:auto;font-size:13px}
+#log div{padding:6px 0;border-bottom:1px solid var(--bd)}#log span{color:var(--mut);margin-right:10px;font-variant-numeric:tabular-nums}
+svg text{fill:#c8d0f5;font-size:11px;font-family:inherit}
+.wire{stroke:#3b4a86;stroke-width:3;fill:none}.wire.on{stroke:var(--cy);stroke-dasharray:8 6;animation:fl 1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-14}}
+.foot{margin-top:30px;text-align:center;color:var(--mut);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Live power intelligence · AI + Digital Twin</div>
+  <h1>Dual-Line <span class="grad">Command Center</span></h1>
+  <p class="sub">Real-time telemetry, CatBoost fault intelligence and a digital twin that predicts the expected behaviour of each feeder, so deviations are caught before the relay threshold is crossed.</p>
+  <div class="card bar">
+    <div class="t"><b>Data source</b><small id="srcnote">Simulation mode: physical board is emulated for the demo. Enter the ESP32 address to go live.</small></div>
+    <span class="pill" id="modepill">DEMO</span>
+    <input type="text" id="ip" placeholder="ESP32 IP e.g. 192.168.1.50">
+    <button class="btn-p" id="btnLive">CONNECT</button>
+    <button id="btnDemo">DEMO MODE</button>
+  </div>
+</header>
+
+<section class="sec">
+  <div class="sec-h"><div><div class="eyebrow">Physical board</div><h2>Electrical overview</h2></div><span class="pill">UPDATE · 0.5 s</span></div>
+  <div class="grid g3" id="tele"></div>
+</section>
+
+<section class="sec grid g2">
+  <div class="card">
+    <div class="sec-h" style="margin-bottom:4px"><div><div class="eyebrow">Digital twin</div><h2 style="font-size:19px">Physical vs twin: current</h2></div>
+      <div class="tabs"><button class="act" data-l="0">LINE 01</button><button data-l="1">LINE 02</button></div></div>
+    <div class="legend"><span><i style="background:var(--cy)"></i>Measured (physical)</span><span><i style="background:var(--or)"></i>Twin (expected)</span></div>
+    <canvas id="c1"></canvas>
+    <div class="eyebrow" style="margin-top:14px">Residual (measured − twin) / twin · early-warning band ±20 %</div>
+    <div class="legend"><span><i style="background:var(--cy)"></i>Line 1</span><span><i style="background:var(--or)"></i>Line 2</span></div>
+    <canvas id="c2" style="height:150px"></canvas>
+  </div>
+  <div class="card">
+    <div class="eyebrow">AI diagnostics</div><h2 style="font-size:19px">Fault intelligence</h2>
+    <div class="ring" id="ring"><div><small>SYSTEM STATUS</small><b id="ringt">NORMAL</b></div></div>
+    <div class="row"><span>Line 01</span><b id="ai0">NORMAL</b></div>
+    <div class="row"><span>Line 02</span><b id="ai1">NORMAL</b></div>
+    <div class="eyebrow" style="margin:12px 0 4px" id="probhead">Class probability · Line 01</div>
+    <div id="probs"></div>
+    <small style="color:var(--mut);display:block;margin-top:8px">Demo uses a rule-based stand-in for the CatBoost model. In live mode the ESP32/server can send its own <code>ai</code> label.</small>
+  </div>
+</section>
+
+<section class="sec grid g2e">
+  <div class="card">
+    <div class="eyebrow">Virtual replica</div><h2 style="font-size:19px;margin-bottom:6px">Digital twin of the board</h2>
+    <svg id="sch" viewBox="0 0 560 230" style="width:100%"></svg>
+    <small style="color:var(--mut)">Twin model: I = V<sub>s</sub> / (R<sub>load</sub> + R<sub>line</sub>), built from the ETAP parameters. Green = in sync, amber = deviation, red = relay tripped.</small>
+  </div>
+  <div class="card">
+    <div class="eyebrow">Validation</div><h2 style="font-size:19px;margin-bottom:10px">Fault injection and proof</h2>
+    <div class="faults" id="faults"></div>
+    <table style="margin-top:12px">
+      <thead><tr><th>METRIC</th><th>LINE 01</th><th>LINE 02</th></tr></thead>
+      <tbody id="met"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec grid g2e">
+  <div class="card">
+    <div class="sec-h" style="margin-bottom:10px"><div><div class="eyebrow">Switchgear</div><h2 style="font-size:19px">Relay command deck</h2></div><span class="pill" id="autopill">AUTO PROTECTION</span></div>
+    <div id="relays"></div>
+    <div class="sw"><div class="tog on" id="tog"><i></i></div><span>Automatic protection mode (trip at I &gt; 8 A, V &lt; 180 V or V &gt; 260 V)</span></div>
+  </div>
+  <div class="card">
+    <div class="sec-h" style="margin-bottom:10px"><div><div class="eyebrow">System activity</div><h2 style="font-size:19px">Live event timeline</h2></div><button id="btnCsv">DOWNLOAD LOG (CSV)</button></div>
+    <div id="log"></div>
+  </div>
+</section>
+
+<div class="foot">Dual-line monitoring and control system · AI-enabled smart electrical distribution board</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), fmt=(x,d=1)=>isFinite(x)?x.toFixed(d):'--';
+const NOM=230,RL=0.5,TRIP_I=8,UV=180,OV=260,WI=0.2,WV=0.06,HIST=80;
+const randn=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.15;
+let T=0,auto=true,mode='demo',sel=0,ip='',live=null,events=[];
+const mk=(i,Rn)=>({n:i+1,Rn,fault:null,t0:0,relay:true,warn:false,warnAt:null,tripAt:null,
+  V:NOM,I:0,Vt:NOM,It:0,rI:0,rV:0,label:'NORMAL',probs:[0,0,0,0],
+  h:{i:[],it:[],res:[]},acc:{n:0,se:0,ape:0}});
+const L=[mk(0,150),mk(1,180)];
+const CLS=['NORMAL','OVERLOAD','UNDERVOLTAGE','SHORT CIRCUIT'];
+
+function log(msg,cls=''){const t=new Date().toLocaleTimeString();events.unshift({t,msg});
+  const d=document.createElement('div');d.innerHTML=`<span>${t}</span><b class="${cls}">${msg}</b>`;
+  $('#log').prepend(d);while($('#log').children.length>40)$('#log').lastChild.remove();}
+
+/* ---------- physical board (simulated) ---------- */
+function simulate(l){
+  let R=l.Rn,Vs=NOM;const dt=T-l.t0;
+  if(l.fault==='overload')R=l.Rn-(l.Rn-25)*Math.min(1,dt/20);
+  if(l.fault==='sag')Vs=NOM-60*Math.min(1,dt/12);
+  if(l.fault==='short')R=2;
+  if(!l.relay)return{V:0,I:0};
+  const I=Vs/(R+RL);return{V:Vs-I*RL+randn()*0.5,I:Math.max(0,I+randn()*0.02)};
+}
+
+/* ---------- main step ---------- */
+function tick(){
+  T+=0.5;
+  L.forEach((l,k)=>{
+    let m;
+    if(mode==='live'&&live&&live['v'+(k+1)]!==undefined){m={V:+live['v'+(k+1)],I:+live['i'+(k+1)]};if(live['r'+(k+1)]!==undefined)l.relay=!!+live['r'+(k+1)];}
+    else m=simulate(l);
+    l.V=m.V;l.I=m.I;
+    // digital twin: expected healthy behaviour for the same relay state
+    l.It=l.relay?NOM/(l.Rn+RL):0;l.Vt=l.relay?NOM-l.It*RL:0;
+    l.rI=l.relay?(l.I-l.It)/l.It:0;l.rV=l.relay?(l.V-l.Vt)/l.Vt:0;
+    const warn=l.relay&&(Math.abs(l.rI)>WI||Math.abs(l.rV)>WV);
+    if(warn&&!l.warn){l.warn=true;if(l.warnAt==null)l.warnAt=T;log(`Twin early warning · Line ${l.n} deviates from model (ΔI ${fmt(l.rI*100,0)} %, ΔV ${fmt(l.rV*100,1)} %)`,'wn');}
+    if(!warn)l.warn=false;
+    if(auto&&l.relay&&(l.I>TRIP_I||l.V<UV||l.V>OV)){
+      l.relay=false;l.tripAt=T;if(l.warnAt==null)l.warnAt=T;
+      log(`Protection trip · Line ${l.n} disconnected (${l.I>TRIP_I?'overcurrent':'voltage limit'})`,'tp');
+      l.I=0;l.V=0;l.It=0;l.Vt=0;l.rI=0;l.rV=0;l.warn=false;
+    }
+    if(!l.fault&&l.relay){l.acc.n++;l.acc.se+=(l.I-l.It)**2;l.acc.ape+=Math.abs(l.I-l.It)/l.It;}
+    // classifier stand-in
+    if(l.relay){
+      const s=[-(Math.abs(l.rI)*8+Math.abs(l.rV)*30),Math.max(l.rI,0)*8-2,-l.rV*30-2,(l.I-10)/3-2];
+      const mx=Math.max(...s),e=s.map(x=>Math.exp(x-mx)),z=e.reduce((a,b)=>a+b);
+      l.probs=e.map(x=>x/z);l.label=CLS[l.probs.indexOf(Math.max(...l.probs))];
+    }else{l.probs=[0,0,0,0];l.label='TRIPPED';}
+    const H=l.h;H.i.push(l.I);H.it.push(l.It);H.res.push(Math.max(-60,Math.min(150,l.rI*100)));
+    Object.values(H).forEach(a=>{if(a.length>HIST)a.shift()});
+  });
+  render();
+}
+
+/* ---------- UI build ---------- */
+const teleDefs=[['V','VOLTAGE','V'],['I','CURRENT','A'],['P','POWER','W']];
+function buildTele(){
+  let h='';
+  [0,1].forEach(k=>teleDefs.forEach(([key,name,u])=>{
+    h+=`<div class="card tele" id="t${k}${key}"><div class="lab">LINE 0${k+1} ${name}</div>
+    <div class="val"><span id="v${k}${key}">--</span> <small>${u}</small></div>
+    <div class="tw">twin <span id="w${k}${key}">--</span> ${u}</div><div class="meter"><i id="m${k}${key}"></i></div></div>`;
+  }));
+  $('#tele').innerHTML=h;
+  $('#faults').innerHTML=[0,1].map(k=>`<div><h4>LINE 0${k+1}</h4>
+    <button class="btn-w" onclick="inject(${k},'overload')">Gradual overload</button>
+    <button class="btn-w" onclick="inject(${k},'sag')">Voltage sag</button>
+    <button class="btn-w" onclick="inject(${k},'short')">Short circuit</button>
+    <button onclick="clearF(${k})">Clear and reset</button></div>`).join('');
+  $('#relays').innerHTML=[0,1].map(k=>`<div class="relay"><div><b>MCB${k+1}</b><small>Line 0${k+1} · <span id="rs${k}">ON</span></small></div>
+    <div style="display:flex;gap:8px"><button class="btn-on" onclick="setRelay(${k},true)">TURN ON</button><button class="btn-off" onclick="setRelay(${k},false)">TURN OFF</button></div></div>`).join('');
+  $('#met').innerHTML=['Healthy-state RMSE (A)','Healthy-state error (MAPE %)','Twin detection delay (s)','Relay trip delay (s)','Early-warning lead time (s)'].map((m,i)=>`<tr><td>${m}</td><td id="mt${i}0">--</td><td id="mt${i}1">--</td></tr>`).join('');
+  $('#sch').innerHTML=[0,1].map(k=>{const y=70+k*100;return `
+    <text x="8" y="${y-34}" font-weight="700">LINE 0${k+1}</text>
+    <circle cx="40" cy="${y}" r="16" fill="#101a3d" stroke="#4f7bff"/><text x="31" y="${y+4}">230V</text>
+    <path id="w${k}a" class="wire on" d="M56 ${y}H120"/>
+    <rect x="120" y="${y-11}" width="60" height="22" rx="4" fill="#101a3d" stroke="#3b4a86"/><text x="136" y="${y+4}">R line</text>
+    <path id="w${k}b" class="wire on" d="M180 ${y}H260"/>
+    <circle cx="260" cy="${y}" r="4" fill="#8591bb"/><circle cx="320" cy="${y}" r="4" fill="#8591bb"/>
+    <line id="sw${k}" x1="260" y1="${y}" x2="320" y2="${y}" stroke="#2fe3a0" stroke-width="4" stroke-linecap="round"/><text x="272" y="${y-14}">relay</text>
+    <path id="w${k}c" class="wire on" d="M320 ${y}H400"/>
+    <rect id="ld${k}" x="400" y="${y-24}" width="150" height="48" rx="10" fill="#0d3a2e" stroke="#2fe3a0" stroke-width="2"/>
+    <text x="412" y="${y-6}" font-weight="700">LOAD</text><text id="tv${k}" x="412" y="${y+12}"></text>`}).join('');
+}
+
+function inject(k,f){const l=L[k];l.fault=f;l.t0=T;l.warnAt=null;l.tripAt=null;l.warn=false;
+  log(`Fault injected · Line ${l.n}: ${{overload:'gradual overload',sag:'voltage sag',short:'short circuit'}[f]}`);}
+function clearF(k){const l=L[k];l.fault=null;l.warnAt=null;l.tripAt=null;l.warn=false;l.relay=true;log(`Fault cleared · Line ${l.n} reset and relay closed`,'ok');}
+function setRelay(k,on){L[k].relay=on;log(`Manual command · MCB${k+1} turned ${on?'ON':'OFF'}`);
+  if(mode==='live'&&ip)fetch(`http://${ip}/relay?ch=${k+1}&state=${on?1:0}`,{mode:'no-cors'}).catch(()=>{});}
+
+/* ---------- render ---------- */
+function render(){
+  L.forEach((l,k)=>{
+    const P=l.V*l.I,Pt=l.Vt*l.It,cls=!l.relay?'trip':l.warn?'warn':'';
+    const set=(key,v,t,max,d)=>{$('#v'+k+key).textContent=fmt(v,d);$('#w'+k+key).textContent=fmt(t,d);
+      $('#m'+k+key).style.width=Math.min(100,Math.abs(v)/max*100)+'%';$('#t'+k+key).className='card tele '+cls;};
+    set('V',l.V,l.Vt,260,1);set('I',l.I,l.It,10,2);set('P',P,Pt,2000,1);
+    $('#rs'+k).textContent=l.relay?'ON':'TRIPPED / OFF';
+    $('#ai'+k).textContent=l.label;$('#ai'+k).className=l.label==='NORMAL'?'ok':l.label==='TRIPPED'?'tp':'wn';
+    // schematic
+    ['a','b','c'].forEach(s=>$('#w'+k+s).setAttribute('class','wire'+(l.relay?' on':'')));
+    const y=70+k*100,sw=$('#sw'+k);sw.setAttribute('y2',l.relay?y:y-26);sw.setAttribute('stroke',l.relay?'#2fe3a0':'#ff5d73');
+    const ld=$('#ld'+k),c=!l.relay?['#3a1420','#ff5d73']:l.warn?['#3a2f10','#ffc94d']:['#0d3a2e','#2fe3a0'];
+    ld.setAttribute('fill',c[0]);ld.setAttribute('stroke',c[1]);
+    $('#tv'+k).textContent=l.relay?`meas ${fmt(l.I,2)} A | twin ${fmt(l.It,2)} A`:'disconnected';
+    // metrics
+    const a=l.acc,rmse=a.n?Math.sqrt(a.se/a.n):NaN,mape=a.n?a.ape/a.n*100:NaN;
+    const det=l.warnAt!=null&&l.fault?l.warnAt-l.t0:NaN,trip=l.tripAt!=null&&l.fault?l.tripAt-l.t0:NaN;
+    const lead=isFinite(det)&&isFinite(trip)?trip-l.warnAt:NaN;
+    [fmt(rmse,3),fmt(mape,2),fmt(det,1),fmt(trip,1),fmt(lead,1)].forEach((v,i)=>$(`#mt${i}${k}`).textContent=v);
+  });
+  // status ring
+  const worst=L.some(l=>!l.relay)?'trip':L.some(l=>l.warn||l.label!=='NORMAL')?'warn':'';
+  $('#ring').className='ring '+worst;$('#ringt').textContent=worst==='trip'?'TRIPPED':worst==='warn'?'WARNING':'NORMAL';
+  $('#probhead').textContent=`Class probability · Line 0${sel+1}`;
+  $('#probs').innerHTML=CLS.map((c,i)=>`<div class="prob"><div><span>${c}</span><span>${fmt(L[sel].probs[i]*100,1)}%</span></div><i style="width:${L[sel].probs[i]*100}%"></i></div>`).join('');
+  $('#autopill').textContent=auto?'AUTO PROTECTION · ON':'AUTO PROTECTION · OFF';
+  draw($('#c1'),[{d:L[sel].h.i,c:'#33d6ff'},{d:L[sel].h.it,c:'#ffa44d',dash:true}],{min:0});
+  draw($('#c2'),[{d:L[0].h.res,c:'#33d6ff'},{d:L[1].h.res,c:'#ffa44d'}],{min:-60,max:150,band:[-20,20],unit:'%'});
+}
+
+function draw(cv,series,o={}){
+  const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==Math.round(w*dpr)){cv.width=w*dpr;cv.height=h*dpr}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  const all=series.flatMap(s=>s.d);if(!all.length)return;
+  const lo=o.min!==undefined?o.min:Math.min(...all),hi=o.max!==undefined?o.max:Math.max(...all,1)*1.15,pad=22;
+  const Y=v=>h-pad-(v-lo)/((hi-lo)||1)*(h-2*pad);
+  c.font='10px sans-serif';c.fillStyle='#8591bb';c.strokeStyle='rgba(120,140,220,.12)';
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);c.beginPath();c.moveTo(34,y);c.lineTo(w,y);c.stroke();c.fillText(v.toFixed(hi-lo>20?0:1),2,y+3);}
+  if(o.band){c.fillStyle='rgba(47,227,160,.08)';c.fillRect(34,Y(o.band[1]),w-34,Y(o.band[0])-Y(o.band[1]));}
+  series.forEach(s=>{c.beginPath();c.strokeStyle=s.c;c.lineWidth=2;c.setLineDash(s.dash?[6,4]:[]);
+    s.d.forEach((v,i)=>{const x=34+i/(HIST-1)*(w-34-4),y=Y(v);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();});
+  c.setLineDash([]);
+}
+
+/* ---------- controls ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{sel=+b.dataset.l;
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('act',x===b));render();});
+$('#tog').onclick=()=>{auto=!auto;$('#tog').classList.toggle('on',auto);log(`Automatic protection ${auto?'ENABLED':'DISABLED'}`);};
+$('#btnDemo').onclick=()=>{mode='demo';live=null;$('#modepill').textContent='DEMO';$('#modepill').classList.remove('live');log('Switched to demo mode');};
+$('#btnLive').onclick=()=>{ip=$('#ip').value.trim();if(!ip){log('Enter the ESP32 IP address first','wn');return;}
+  mode='live';$('#modepill').textContent='LIVE';$('#modepill').classList.add('live');log(`Connecting to ESP32 at ${ip}`);};
+$('#btnCsv').onclick=()=>{const csv='time,event\n'+events.slice().reverse().map(e=>`${e.t},"${e.msg}"`).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='event_log.csv';a.click();};
+// live polling: ESP32 should return {"v1":..,"i1":..,"v2":..,"i2":..,"r1":1,"r2":1}
+setInterval(()=>{if(mode!=='live'||!ip)return;
+  fetch(`http://${ip}/data`).then(r=>r.json()).then(d=>{live=d}).catch(()=>{live=null;});},1000);
+
+buildTele();log('Digital twin synchronised with the board','ok');tick();setInterval(tick,500);
+addEventListener('resize',render);
+</script>
+</body>
+</html>
